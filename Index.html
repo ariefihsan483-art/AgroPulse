@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroPulse - IoT Pertanian Presisi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen overflow-x-hidden">
+
+    <div id="welcome-screen" class="fixed inset-0 z-50 flex flex-col justify-center items-center bg-gradient-to-tr from-emerald-900 via-emerald-800 to-teal-950 text-white transition-all duration-1000">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        
+        <div class="text-center z-10 px-4 animate-fade-in">
+            <div class="inline-flex items-center justify-center p-4 bg-emerald-500/20 rounded-3xl mb-6 backdrop-blur-sm border border-emerald-400/30 shadow-xl">
+                <i class="fa-solid fa-seedling text-5xl text-emerald-400"></i>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-4">
+                Agro<span class="text-emerald-400">Pulse</span>
+            </h1>
+            <p class="text-emerald-200 text-lg md:text-xl max-w-md mx-auto font-light mb-8 leading-relaxed">
+                Sistem Monitoring pH Tanah Digital untuk Pertanian Presisi & Berkelanjutan.
+            </p>
+            <button onclick="enterDashboard()" class="group relative inline-flex items-center justify-center px-8 py-3.5 font-semibold text-emerald-950 bg-emerald-400 rounded-full overflow-hidden shadow-lg shadow-emerald-500/30 transition-all duration-300 hover:bg-emerald-300 hover:scale-105 active:scale-95">
+                <span>Masuk ke Dashboard</span>
+                <i class="fa-solid fa-arrow-right ml-2 transition-transform duration-300 group-hover:translate-x-1"></i>
+            </button>
+        </div>
+        
+        <div class="absolute bottom-6 text-xs text-emerald-300/60 font-light tracking-widest uppercase">
+            Eco-Tech Solutions © 2026
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden min-h-screen flex flex-col opacity-0 transition-opacity duration-700">
+        
+        <nav class="glass sticky top-0 z-40 border-b border-slate-200/80 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow-md">
+                    <i class="fa-solid fa-seedling text-xl"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-emerald-800 to-teal-700 bg-clip-text text-transparent">AgroPulse</span>
+            </div>
+            <div class="flex items-center space-x-2 text-sm text-slate-500 font-medium">
+                <span class="inline-block w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse mr-1"></span>
+                Mode IoT: Manual Input
+            </div>
+        </nav>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="space-y-6 lg:col-span-1">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/60">
+                    <h2 class="text-lg font-bold text-slate-900 mb-2 flex items-center">
+                        <i class="fa-solid fa-pen-to-square text-emerald-600 mr-2.5"></i>Input Data pH Baru
+                    </h2>
+                    <p class="text-slate-500 text-sm mb-6">Masukkan hasil pengukuran sampel tanah secara manual di bawah ini.</p>
+                    
+                    <form id="phForm" onsubmit="addData(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama/Kode Lahan</label>
+                            <input type="text" id="location" required placeholder="Contoh: Blok A - Jagung" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nilai pH Tanah (0 - 14)</label>
+                            <input type="number" id="phValue" required step="0.1" min="0" max="14" placeholder="Contoh: 6.5" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 transition-all">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-4 rounded-xl shadow-md shadow-emerald-600/10 transition-all active:scale-[0.98] mt-2">
+                            Simpan Data IoT
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/60">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 uppercase tracking-wider text-slate-500">Panduan Indikator pH</h3>
+                    <div class="space-y-2.5 text-xs font-medium">
+                        <div class="flex justify-between items-center p-2.5 bg-red-50 text-red-700 rounded-lg">
+                            <span>Asam Tinggi (&lt; 5.5)</span>
+                            <span class="px-2 py-0.5 bg-red-200/60 rounded">Butuh Kapur/Kalsit</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2.5 bg-emerald-50 text-emerald-700 rounded-lg">
+                            <span>Ideal / Netral (5.5 - 7.5)</span>
+                            <span class="px-2 py-0.5 bg-emerald-200/60 rounded">Sangat Subur</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2.5 bg-amber-50 text-amber-700 rounded-lg">
+                            <span>Basa / Akali (&gt; 7.5)</span>
+                            <span class="px-2 py-0.5 bg-amber-200/60 rounded">Butuh Sulfur/Belerang</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6 lg:col-span-2">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/60">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Tren Tingkat Keasaman (pH)</h2>
+                            <p class="text-slate-500 text-sm">Visualisasi real-time data pertanian berkelanjutan</p>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center">
+                            <i class="fa-solid fa-chart-line mr-1.5"></i> Grafik IoT
+                        </div>
+                    </div>
+                    <div class="relative w-full h-64">
+                        <canvas id="phChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/60 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
+                        <h2 class="text-lg font-bold text-slate-900">Log Pengukuran Manual</h2>
+                        <span id="data-count" class="text-xs bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-full">0 Data</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/70 border-b border-slate-100 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                                    <th class="px-6 py-3.5">Waktu Penginputan</th>
+                                    <th class="px-6 py-3.5">Lokasi/Lahan</th>
+                                    <th class="px-6 py-3.5">Nilai pH</th>
+                                    <th class="px-6 py-3.5">Status Tanah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-slate-100 text-sm text-slate-600">
+                                </tbody>
+                        </table>
+                        <div id="emptyState" class="p-8 text-center text-slate-400 text-sm">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                            Belum ada data sampel. SIlakan input data pertama Anda!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data Awal Simulasi untuk Pertama Kali Load
+        let iotData = [
+            { time: "10:15", location: "Blok Utara - Padi", ph: 6.2 },
+            { time: "11:00", location: "Blok Selatan - Cabai", ph: 4.8 },
+            { time: "13:30", location: "Greenhouse B", ph: 7.8 }
+        ];
+
+        let phChart;
+
+        // Fungsi Transisi Halaman Pembuka
+        function enterDashboard() {
+            const welcome = document.getElementById('welcome-screen');
+            const dashboard = document.getElementById('dashboard');
+            
+            welcome.classList.add('opacity-0', 'pointer-events-none', 'scale-105');
+            dashboard.classList.remove('hidden');
+            
+            setTimeout(() => {
+                dashboard.classList.remove('opacity-0');
+                dashboard.classList.add('opacity-100');
+                initChart();
+                renderData();
+            }, 500);
+        }
+
+        // Penentuan Status Kategori pH Tanah
+        function getPhStatus(ph) {
+            if (ph < 5.5) return { text: 'Asam (Kurang Baik)', css: 'bg-red-50 text-red-700 border-red-200' };
+            if (ph <= 7.5) return { text: 'Ideal (Sangat Subur)', css: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+            return { text: 'Basa (Kurang Baik)', css: 'bg-amber-50 text-amber-700 border-amber-200' };
+        }
+
+        // Render Data ke Tabel dan Update Counter
+        function renderData() {
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            document.getElementById('data-count').innerText = `${iotData.length} Data`;
+
+            if (iotData.length === 0) {
+                emptyState.classList.remove('hidden');
+                tbody.innerHTML = '';
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Membalik urutan agar data terbaru muncul di paling atas tabel
+            tbody.innerHTML = iotData.map(item => {
+                const status = getPhStatus(item.ph);
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-6 py-4 text-xs font-mono text-slate-400">${item.time}</td>
+                        <td class="px-6 py-4 font-semibold text-slate-800">${item.location}</td>
+                        <td class="px-6 py-4 font-bold text-emerald-600">${parseFloat(item.ph).toFixed(1)}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex px-2.5 py-1 text-xs font-medium rounded-full border ${status.css}">
+                                ${status.text}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).reverse().join('');
+        }
+
+        // Inisialisasi Grafik Chart.js
+        function initChart() {
+            const ctx = document.getElementById('phChart').getContext('2d');
+            
+            phChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: iotData.map(d => d.time),
+                    datasets: [{
+                        label: 'Nilai pH Tanah',
+                        data: iotData.map(d => d.ph),
+                        borderColor: '#059669', // Emerald 600
+                        backgroundColor: 'rgba(5, 150, 105, 0.06)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#059669',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        tension: 0.3, // Membuat garis melengkung elegan
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 14,
+                            ticks: { stepSize: 2, color: '#94a3b8' },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Tambah Data Baru dari Form
+        function addData(event) {
+            event.preventDefault();
+            
+            const locationInput = document.getElementById('location');
+            const phInput = document.getElementById('phValue');
+            
+            // Mengambil waktu saat ini (Format HH:MM)
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newData = {
+                time: timeStr,
+                location: locationInput.value,
+                ph: parseFloat(phInput.value)
+            };
+
+            // Tambah data ke array
+            iotData.push(newData);
+
+            // Update Grafik secara Real-time
+            phChart.data.labels.push(newData.time);
+            phChart.data.datasets[0].data.push(newData.ph);
+            phChart.update();
+
+            // Render ulang tabel log
+            renderData();
+
+            // Reset Form
+            locationInput.value = '';
+            phInput.value = '';
+        }
+    </script>
+</body>
+</html>
